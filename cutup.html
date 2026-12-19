@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>カットアップのはさみ ― 蒼樹ろーさ</title>
+<meta name="description" content="文章を貼って、切って、混ぜる。カットアップで遊ぶための小さなはさみ。">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="蒼樹ろーさ">
+<meta property="og:title" content="カットアップのはさみ ― 蒼樹ろーさ">
+<meta property="og:description" content="文章を貼って、切って、混ぜる。カットアップで遊ぶための小さなはさみ。">
+<meta property="og:url" content="https://rosaaoki.github.io/cutup.html">
+<meta property="og:locale" content="ja_JP">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FDFDFA,#1b1a17);--paper:light-dark(#ffffff,#2a2824);--ink:light-dark(#2B2A27,#ece7dc);--sub:light-dark(#80796F,#a8a296);--line:light-dark(#E8E5DC,#45413a);--red:light-dark(#3E6BB0,#8FA9D6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+main{max-width:980px;margin:0 auto;padding:28px 16px 64px}
+button,input,textarea{font:inherit;color:inherit}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./" data-goatcounter-click="page/カットアップ/トップへ戻る">← 蒼樹ろーさ</a>
+<style>
+.back{display:inline-block;font-size:12px;color:var(--sub);letter-spacing:.1em;margin-bottom:18px;text-decoration:none}
+h1{font:700 clamp(30px,6vw,46px)/1.05 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;margin:0 0 8px;display:flex;align-items:center;gap:12px}
+h1 svg{width:1.1em;height:1.1em;flex:none}
+.lead{color:var(--sub);margin:0 0 22px;max-width:62ch}
+</style>
+<h1><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="12" cy="36" r="7" fill="none" stroke="var(--red)" stroke-width="4"/><circle cx="36" cy="36" r="7" fill="none" stroke="var(--red)" stroke-width="4"/><path d="M17 31 38 6M31 31 10 6" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/></svg>カットアップのはさみ</h1>
+<p class="lead">文章を貼って、切って、混ぜる。気に入った片はクリックで留めておけば、残りだけ混ぜ直せます。原稿はこのページの中だけで切ります。どこにも送りません。</p>
+
+<style>
+.src{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px}
+textarea{width:100%;min-height:150px;border:0;background:transparent;resize:vertical;font:16px/1.8 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+.note{font-size:13px;color:var(--sub);margin:6px 0 0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:16px 0}
+.modes{display:flex;flex-wrap:wrap;gap:6px}
+.modes button,.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--paper);cursor:pointer}
+.modes button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.btn.cut{background:var(--red);border-color:var(--red);color:light-dark(#fff,#1b1a17);font-weight:700}
+label.n{display:flex;align-items:center;gap:8px;font-size:15px}
+label.n input{width:130px;accent-color:var(--red)}
+.hint{font-size:13px;color:var(--sub);margin:-6px 0 14px}
+</style>
+<div class="src">
+<textarea id="src" aria-label="切る文章"></textarea>
+<p class="note" id="srcnote">見本：芥川龍之介「蜘蛛の糸」の冒頭（パブリックドメイン）。消して、自分の原稿を貼ってください。</p>
+</div>
+<div class="ctl">
+<div class="modes" role="group" aria-label="切り方">
+<button data-m="punct" aria-pressed="true">句読点で</button>
+<button data-m="word" aria-pressed="false">ことばで</button>
+<button data-m="snip" aria-pressed="false">はさみで</button>
+<button data-m="fold" aria-pressed="false">フォールドイン</button>
+</div>
+<label class="n">片の数 <input type="range" id="n" min="8" max="80" value="24"><b id="nv">24</b></label>
+<button class="btn cut" id="cut">切って混ぜる</button>
+</div>
+<p class="hint" id="mhint"></p>
+
+<style>
+.out{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px;min-height:180px;line-height:2.3}
+.out:empty::before{content:"ここに紙片が並びます。";color:var(--sub)}
+.frag{display:inline;font:17px/1 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;padding:5px 7px;margin:0 3px;border:1px solid var(--line);background:var(--bg);border-radius:3px;cursor:pointer;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.frag:nth-child(3n){position:relative;top:1px}.frag:nth-child(4n+1){position:relative;top:-1px}
+.frag.pin{border-color:var(--red);color:var(--red);background:transparent;font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.bar span{font-size:13px;color:var(--sub)}
+.read{margin-top:18px;font:17px/2 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;white-space:pre-wrap;border-left:3px solid var(--line);padding-left:14px}
+</style>
+<div class="out" id="out" aria-live="polite"></div>
+<div class="bar">
+<button class="btn" id="re">留めた片はそのまま、混ぜ直す</button>
+<button class="btn" id="cpAll">ぜんぶコピー</button>
+<button class="btn" id="cpPin">留めた片だけコピー</button>
+<button class="btn" id="clr">留めを外す</button>
+<span id="msg"></span>
+</div>
+<div class="read" id="read"></div>
+</main>
+
+<script>
+{
+const SAMPLE="ある日の事でございます。御釈迦様は極楽の蓮池のふちを、独りでぶらぶら御歩きになっていらっしゃいました。池の中に咲いている蓮の花は、みんな玉のようにまっ白で、そのまん中にある金色の蕊からは、何とも云えない好い匂が、絶え間なくあたりへ溢れて居ります。極楽は丁度朝なのでございましょう。";
+const HINT={punct:"句読点や改行のところで切ります。文の手ざわりが残りやすい切り方。",word:"ことばの切れ目で、一〜三語ずつの片にします。いちばん細かくばらけます。",snip:"文字数をばらばらにして、はさみで適当に切ったように切ります。ことばの途中でも切れます。",fold:"ある文の前半と、別の文の後半を貼り合わせます。バロウズの「フォールドイン」に近い遊び方。"};
+const $=i=>document.getElementById(i);
+const src=$('src'),out=$('out'),read=$('read');
+let mode='punct',pool=[],cur=[];
+if(!src.value)src.value=SAMPLE;
+src.addEventListener('input',()=>{$('srcnote').hidden=src.value===SAMPLE?false:true});
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const sentences=t=>(t.match(/[^。！？!?\n]+[。！？!?」』]*/g)||[]).map(s=>s.trim()).filter(Boolean);
+function cutText(t,m){
+  t=t.replace(/\r/g,'');
+  if(m==='punct')return (t.match(/[^、。！？!?」』\n]+[、。！？!?」』]*/g)||[]).map(s=>s.trim()).filter(Boolean);
+  if(m==='word'){
+    let w=[];
+    if(window.Intl&&Intl.Segmenter){w=[...new Intl.Segmenter('ja',{granularity:'word'}).segment(t)].map(s=>s.segment).filter(s=>s.trim())}
+    else w=t.split(/(?<=[、。])/);
+    const r=[];for(let i=0;i<w.length;){const k=1+rnd(3);r.push(w.slice(i,i+k).join(''));i+=k}return r;
+  }
+  if(m==='snip'){
+    const s=t.replace(/\s+/g,''),r=[];for(let i=0;i<s.length;){const k=3+rnd(10);r.push(s.slice(i,i+k));i+=k}return r;
+  }
+  const ss=sentences(t);if(ss.length<2)return ss;
+  const r=[];for(let i=0;i<ss.length;i++){const a=ss[i],b=ss[rnd(ss.length)];const h=x=>Math.max(1,Math.floor(x.length*(.35+Math.random()*.3)));r.push(a.slice(0,h(a))+b.slice(h(b)))}return r;
+}
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function draw(){
+  out.innerHTML=cur.map((f,i)=>`<button class="frag${f.pin?' pin':''}" data-i="${i}" aria-pressed="${f.pin}">${esc(f.t)}</button>`).join('');
+  read.textContent=cur.map(f=>f.t).join('');
+}
+function fill(keep){
+  const n=Math.min(+$('n').value,pool.length);
+  const pinned=keep?cur.map((f,i)=>f.pin?[i,f]:null).filter(Boolean):[];
+  const len=Math.max(n,pinned.length?Math.max(...pinned.map(p=>p[0]))+1:0);
+  const left=shuffle(pool.slice());
+  const next=[];let k=0;
+  for(let i=0;i<len;i++){
+    const p=pinned.find(x=>x[0]===i);
+    if(p)next.push(p[1]);else if(left.length){next.push({t:left[k%left.length],pin:false});k++}
+  }
+  cur=next.filter(Boolean);draw();
+}
+function cut(){pool=cutText(src.value,mode);if(!pool.length){out.innerHTML='';read.textContent='';return}fill(false)}
+document.querySelectorAll('.modes button').forEach(b=>b.addEventListener('click',()=>{
+  mode=b.dataset.m;document.querySelectorAll('.modes button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('mhint').textContent=HINT[mode];cut();
+}));
+$('n').addEventListener('input',e=>{$('nv').textContent=e.target.value});
+$('n').addEventListener('change',()=>pool.length&&fill(true));
+$('cut').addEventListener('click',cut);
+$('re').addEventListener('click',()=>{if(!pool.length)cut();else fill(true)});
+$('clr').addEventListener('click',()=>{cur.forEach(f=>f.pin=false);draw()});
+out.addEventListener('click',e=>{const b=e.target.closest('.frag');if(!b)return;const f=cur[+b.dataset.i];f.pin=!f.pin;draw()});
+const say=t=>{$('msg').textContent=t;setTimeout(()=>{$('msg').textContent=''},2000)};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);say('コピーしました')}catch(_){say('コピーできませんでした。下の文を選んでコピーしてください')}};
+$('cpAll').addEventListener('click',()=>copy(cur.map(f=>f.t).join('')));
+$('cpPin').addEventListener('click',()=>{const p=cur.filter(f=>f.pin).map(f=>f.t);p.length?copy(p.join('\n')):say('留めた片がありません')});
+$('mhint').textContent=HINT[mode];
+cut();
+}
+</script>
+<script data-goatcounter="https://rosaaoki.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
